@@ -27,7 +27,7 @@ export const SITE = {
     name: 'x402 Inc.',
     url: 'https://x402jp.com',
     /** 運営者情報の連絡先（本人から受け取り後に設定） */
-    email: '',
+    email: 'hello@x402jp.com',
   },
   /** 一覧の1ページあたり件数 */
   pageSize: 20,
