@@ -52,6 +52,12 @@ for (const key of listComparisonKeys()) {
   comparisonOffers.set(key, ids);
 }
 
+// 掲載停止中の証券会社（brokers.yaml の listed: false）
+let unlistedBrokers = new Set();
+try {
+  unlistedBrokers = new Set(Object.entries(readYamlFile(PATHS.brokers) ?? {}).filter(([, b]) => b?.listed === false).map(([k]) => k));
+} catch {}
+
 // 記事
 for (const collection of ARTICLE_COLLECTIONS) {
   for (const file of listContentFiles(collection)) {
@@ -64,6 +70,11 @@ for (const collection of ARTICLE_COLLECTIONS) {
     if (fmOffers === null) {
       errors.push(`${file.rel}: offers は id の配列にしてください`);
       continue;
+    }
+    for (const t of Array.isArray(data.tags) ? data.tags : []) {
+      if (typeof t === 'string' && t.startsWith('broker:') && unlistedBrokers.has(t.slice(7))) {
+        errors.push(`${file.rel}: 掲載停止中の証券会社のタグ "${t}" が付いています（${PATHS.brokers} で listed: false）`);
+      }
     }
     const bodyOffers = offerIdsInBody(body);
     for (const id of new Set([...fmOffers, ...bodyOffers])) {
@@ -92,6 +103,7 @@ try {
     if (Object.keys(b ?? {}).some(isRegistrationKey)) {
       errors.push(`${PATHS.brokers} [${key}]: 登録番号の欄があります（登録番号は ${PATHS.programs} の registration 列だけに書く）`);
     }
+    if (b?.listed === false) continue; // 掲載停止中はページを作らないので検査しない
     for (const id of b?.offers ?? []) {
       const where = `${PATHS.brokers} [${key}]`;
       if (!exists(id)) errors.push(`${where}: offers.yaml に無い id "${id}" を参照しています`);

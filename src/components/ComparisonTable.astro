@@ -7,21 +7,23 @@ interface Props { data: string; caption?: string }
 const d = comparison(Astro.props.data);
 const extra = d.columns ?? [];
 const security = d.type === 'security';
+const hasSources = d.rows.some((r) => r.sources?.length);
 const fmtDate = (s: string) => s.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}年${Number(m)}月${Number(dd)}日`);
 ---
 <figure class="comparison">
   <figcaption>{Astro.props.caption ?? d.title}（情報基準日：{fmtDate(String(d.infoDate))}）</figcaption>
   <div class="table-scroll">
-    <table>
+    <table class:list={[{ wide: security }]}>
       <thead>
         <tr>
           <th scope="col">名称</th>
           {security && <th scope="col">多要素認証の方式</th>}
           {security && <th scope="col">パスキー対応</th>}
-          {security && <th scope="col">多要素認証の必須化</th>}
+          {security && <th scope="col">必須化の状況</th>}
           {extra.map((c) => <th scope="col">{c.label}</th>)}
           <th scope="col">登録番号</th>
           <th scope="col">情報基準日</th>
+          {hasSources && <th scope="col">出典</th>}
         </tr>
       </thead>
       <tbody>
@@ -29,13 +31,18 @@ const fmtDate = (s: string) => s.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, 
           const o = getOffer(r.offer);
           return (
             <tr>
-              <th scope="row"><Offer id={o.id}>{r.name ?? o.name}</Offer></th>
+              <th scope="row" class="name"><Offer id={o.id}>{r.name ?? o.name}</Offer></th>
               {security && <td>{r.mfa ?? '—'}</td>}
               {security && <td>{r.passkey ?? '—'}</td>}
               {security && <td>{r.mfaRequired ?? '—'}</td>}
               {extra.map((c) => <td>{r.values?.[c.key] ?? '—'}</td>)}
               <td class="reg">{registration(o.id) || '—'}</td>
-              <td>{fmtDate(String(r.infoDate ?? d.infoDate))}</td>
+              <td class="nowrap">{fmtDate(String(r.infoDate ?? d.infoDate))}</td>
+              {hasSources && (
+                <td class="src">
+                  {(r.sources ?? []).map((u, i) => <a href={u} rel="noopener" target="_blank">[{i + 1}]</a>)}
+                </td>
+              )}
             </tr>
           );
         })}
@@ -50,6 +57,10 @@ const fmtDate = (s: string) => s.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, 
   table { border-collapse: collapse; width: 100%; font-size: var(--font-size-sm); min-width: 640px; }
   th, td { border: 1px solid var(--color-border); padding: var(--space-2); text-align: left; vertical-align: top; }
   thead th { background: var(--color-surface-strong); }
-  .reg { font-size: var(--font-size-xs); }
+  .reg { font-size: var(--font-size-xs); min-width: 9em; }
+  table.wide { min-width: 1040px; }
+  .name { min-width: 7em; }
+  .nowrap { white-space: nowrap; }
+  .src a { margin-right: var(--space-1); white-space: nowrap; }
   .note { font-size: var(--font-size-xs); color: var(--color-text-muted); }
 </style>

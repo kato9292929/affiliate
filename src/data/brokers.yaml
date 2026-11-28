@@ -2,6 +2,9 @@
 # /stock/broker/<キー>/ にその証券会社のセキュリティ設定・ニュース・案件がまとまる。
 #   name:   表示名
 #   offers: 証券会社ページに並べる案件（offers.yaml のid）
+#   listed: false にすると掲載停止（個別ページ・一覧・タグのリンクを出さない。記事に broker:<キー> を付けると check:offers がエラー）。
+#           案件の台帳（affiliate-programs.csv / offers.yaml）からは消さない。再掲するときは listed: false を消す。
+#   reason: 掲載停止の理由（サイトには出さない記録用）
 # 登録番号はここに書かない（affiliate-programs.csv の registration 列が正。書くと check:offers がエラーにする）。
 # 多要素認証・パスキー対応などのセキュリティ設定は src/data/comparisons/*.yaml の比較表データに書く。
 sbi:
@@ -9,7 +12,8 @@ sbi:
   offers: [sbi-sec-a8]
 rakuten:
   name: 楽天証券
-  offers: [rakuten-sec-a8]
+  # 2026-11-17 の情報漏えい公表を受け、おすすめ訴求（公式サイトへのボタン）は当面停止。ページと記事の掲載は続ける。
+  offers: []
 monex:
   name: マネックス証券
   offers: [monex-sec]
@@ -28,6 +32,8 @@ dmm:
 moomoo:
   name: moomoo証券
   offers: [moomoo-sec-accesstrade]
+  listed: false
+  reason: 2026-11-29 掲載停止（ユーザー確定）。2026年6月の業務停止命令・業務改善命令（業務改善報告は継続中）。
 iwai-cosmo:
   name: 岩井コスモ証券
   offers: [iwai-cosmo-sec]

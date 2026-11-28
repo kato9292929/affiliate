@@ -7,11 +7,11 @@ import OfferButton from '../../../components/OfferButton.astro';
 import PrNotice from '../../../components/PrNotice.astro';
 import StockNotice from '../../../components/StockNotice.astro';
 import { getAllArticles, BROKER_PREFIX, isBrokerTag, brokerKey, type Article } from '../../../lib/content';
-import { BROKERS } from '../../../lib/site-data';
+import { BROKERS, UNLISTED_BROKERS } from '../../../lib/site-data';
 
 export async function getStaticPaths() {
   const all = await getAllArticles();
-  const keys = new Set([...Object.keys(BROKERS), ...all.flatMap((e) => e.data.tags.filter(isBrokerTag).map(brokerKey))]);
+  const keys = new Set([...Object.keys(BROKERS), ...all.flatMap((e) => e.data.tags.filter(isBrokerTag).map(brokerKey))].filter((k) => !UNLISTED_BROKERS.has(k)));
   return [...keys].map((broker) => {
     const items = all.filter((e) => e.data.tags.includes(`${BROKER_PREFIX}${broker}`));
     return { params: { broker }, props: { items } };

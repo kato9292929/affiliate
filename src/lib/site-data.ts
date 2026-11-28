@@ -31,7 +31,7 @@ export type Supervisor = {
   notice?: string;
 };
 
-export type Broker = { key: string; name: string; offers: string[] };
+export type Broker = { key: string; name: string; offers: string[]; listed: boolean };
 
 export type ArticleCollection = 'news' | 'guides' | 'reviews' | 'stock';
 export const ARTICLE_COLLECTIONS: ArticleCollection[] = ['news', 'guides', 'reviews', 'stock'];
@@ -57,10 +57,14 @@ export const SUPERVISORS: Record<string, Supervisor> = Object.fromEntries(
   Object.entries(supRaw).map(([id, s]) => [id, { id, ...s }]),
 );
 
-const brokersRaw = readYamlFile(PATHS.brokers) as Record<string, { name: string; offers?: string[] }>;
-export const BROKERS: Record<string, Broker> = Object.fromEntries(
-  Object.entries(brokersRaw ?? {}).map(([key, b]) => [key, { key, name: b.name, offers: b.offers ?? [] }]),
+const brokersRaw = readYamlFile(PATHS.brokers) as Record<string, { name: string; offers?: string[]; listed?: boolean }>;
+const ALL_BROKERS: Record<string, Broker> = Object.fromEntries(
+  Object.entries(brokersRaw ?? {}).map(([key, b]) => [key, { key, name: b.name, offers: b.offers ?? [], listed: b.listed !== false }]),
 );
+/** 掲載中の証券会社（listed: false は除く） */
+export const BROKERS: Record<string, Broker> = Object.fromEntries(Object.entries(ALL_BROKERS).filter(([, b]) => b.listed));
+/** 掲載停止中の証券会社のキー */
+export const UNLISTED_BROKERS = new Set(Object.values(ALL_BROKERS).filter((b) => !b.listed).map((b) => b.key));
 
 export function getOffer(id: string): Offer {
   const o = OFFERS[id];
@@ -92,6 +96,8 @@ export type ComparisonData = {
     mfa?: string;
     passkey?: string;
     mfaRequired?: string;
+    /** 行ごとの出典URL（各社の公式情報） */
+    sources?: string[];
     values?: Record<string, string>;
   }[];
 };

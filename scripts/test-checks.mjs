@@ -47,6 +47,7 @@ const cases = [
   },
   { name: 'brokers.yaml に登録番号を書き写した', expect: '登録番号の欄', setup: (w, a) => a('src/data/brokers.yaml', `\nzz-broker:\n  name: x\n  registration: 関東財務局長（金商）第1号\n  offers: []\n`) },
   { name: '比較表データに登録番号を書き写した', expect: '登録番号の欄', setup: (w) => w('src/data/comparisons/zz.yaml', `title: x\ninfoDate: "2026-11-01"\nrows:\n  - offer: ${EXISTING}\n    registration: 関東財務局長（金商）第1号\n`) },
+  { name: '掲載停止中の証券会社のタグを記事に付けた', expect: '掲載停止中', setup: (w, a) => { a('src/data/brokers.yaml', `\nzz-stop:\n  name: x\n  offers: []\n  listed: false\n`); w(REVIEW, article([]).replace('offers: []', 'offers: []\ntags: [broker:zz-stop]')); } },
 ];
 
 let failed = 0;

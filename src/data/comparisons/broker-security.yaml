@@ -1,17 +1,56 @@
 # 比較表データ（<ComparisonTable data="broker-security" /> で使う）
 # 登録番号は affiliate-programs.csv の registration 列から自動で引く（ここには書かない）。
 # 報酬・条件はサイトに出さない。
-# mfa / passkey / mfaRequired は各社の公式情報で確認してから記入し、infoDate を確認日に更新する。
-# 未記入の欄は「—」と表示される。
+# 値は各社の公式情報（sources）で確認したものだけを書く。推測は書かない。未確認の欄は空にすると「—」と表示される。
+#   mfa:         パスキー以外の追加認証（多要素認証）の方式
+#   passkey:     FIDO2 パスキーへの対応
+#   mfaRequired: 必須化の状況（パスワードだけでログインできるか）
+#   infoDate:    行ごとに確認日が違う場合だけ書く（無ければ表全体の infoDate）
+# 出典：証券6社_MFAパスキー調査_2026-11-25.md（Muse調査・公式一次情報のみ）
 title: 証券会社のセキュリティ比較（多要素認証・パスキー対応）
 type: security
-infoDate: "2026-11-22"
-columns:
-  - { key: loginAlert, label: ログイン通知 }
+infoDate: "2026-11-25"
 rows:
   - offer: sbi-sec-a8
+    mfa: 電話番号認証（登録電話番号からの発信）。出金時は認証コードメールによる二要素認証が必須（2025/7/25〜）
+    passkey: 対応
+    mfaRequired: パスキー設定後に「ログインパスワード無効設定」をオンにすると、パスワードだけのログインを止められる（要設定）
+    sources:
+      - https://www.sbisec.co.jp/ETGate/WPLETmgR001Control?OutSide=on&getFlg=on&burl=search_home&cat1=home&cat2=service&dir=service&file=home_security.html
   - offer: rakuten-sec-a8
+    mfa: メールによる絵文字のログイン追加認証（2025/6/1から全チャネル必須）。リスクベースの電話による本人確認も併用
+    passkey: 対応（FIDO2。1口座につき1つ）
+    mfaRequired: パスキー作成後はすべてのログインがパスキー認証になり、パスワードだけではログインできない
+    sources:
+      - http://wwwsotp.rakuten-sec.co.jp/web/security/passkey/
+      - https://www.rakuten-sec.co.jp/web/info/info20250425-05.html
   - offer: monex-sec
+    mfa: あり（約款に「多要素認証その他の追加の認証方法」と明記）
+    passkey: 対応（FIDO2）
+    mfaRequired: 2026/6/30からログイン時のパスキー認証が必須。IDとパスワードだけではログインできない
+    sources:
+      - https://info.monex.co.jp/help/security/mfa/index.html
+      - https://faq.monex.co.jp/faq/show/24100?site_domain=default
   - offer: matsui-sec
+    mfa: あり（パスキーの登録・再登録時にIDとパスワードに加えて多要素認証が必要な場合がある）
+    passkey: 対応（2026/3/28に全取引チャネルのログインへ導入）
+    mfaRequired: 2026/6月からログイン時のパスキー登録を順次必須化。2026/7/25からログイン方法をパスキーのみに限定できる（要設定）
+    sources:
+      - https://www.matsui.co.jp/news/detail_passkey.html
+      - https://www.matsui.co.jp/news/2026/detail_0526_01.html
+      - https://www.matsui.co.jp/news/scam-alert.html
   - offer: mufg-esmart-sec-a8
+    mfa: パスキー非対応端末では従来の二要素認証を利用できる
+    passkey: 対応（2026/4/26から全取引チャネルに導入）
+    mfaRequired: 2026/10/22以降、パスキーを登録している口座はログイン時のパスキー利用が必須
+    sources:
+      - https://kabu.com/company/pressrelease/20261028_1.html
+      - https://b2b-ch.infomart.co.jp/news/detail.page?IMNEWS1=6443868
   - offer: gmo-click-sec
+    mfa: 従来のログイン方法ではログイン追加認証が必要（パスキー認証では不要）
+    passkey: 対応
+    mfaRequired: 2026/11/28から、パスキー設定済みの口座はIDとパスワードでのログインを終了。未設定の口座はログインできるが、取引・出金などに制限あり
+    infoDate: "2026-11-29"
+    sources:
+      - https://www.click-sec.com/security/passkey/
+      - https://www.click-sec.com/corp/news/info/20261014-01/
